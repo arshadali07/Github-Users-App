@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -29,10 +30,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.githubusers.R
 
 @Preview(showBackground = true)
@@ -40,6 +45,9 @@ import com.githubusers.R
 fun GithubAppTopBar(
     modifier: Modifier = Modifier,
     headline: String? = "Users",
+    textColor: Color = Color.Black,
+    startIcon: Int? = R.drawable.ic_back_arrow_black_7_12_pixel,
+    imageVector: ImageVector? = Icons.Default.Search,
     onStartNavClick: () -> Unit = {},
 ) {
     var showSearchContent by remember { mutableStateOf(false) }
@@ -55,28 +63,35 @@ fun GithubAppTopBar(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            GithubAppImageButton(
-                onClick = onStartNavClick,
-                modifier = Modifier
-            )
+            if (startIcon != null) {
+                GithubAppImageButton(
+                    image = startIcon,
+                    onClick = onStartNavClick,
+                    modifier = Modifier
+                )
+            }
             if (!headline.isNullOrBlank()) {
                 Text(
                     text = headline,
                     fontWeight = FontWeight(700),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        color = textColor
+                    ),
                     modifier = Modifier.weight(1f)
                 )
             }
-            IconButton(
-                modifier = Modifier.size(40.dp),
-                onClick = { showSearchContent = !showSearchContent },
-                content = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = "Search"
-                    )
-                }
-            )
+            imageVector?.let {
+                IconButton(
+                    modifier = Modifier.size(40.dp),
+                    onClick = { showSearchContent = !showSearchContent },
+                    content = {
+                        Icon(
+                            imageVector = imageVector,
+                            contentDescription = "Search"
+                        )
+                    }
+                )
+            }
         }
     }
 }
@@ -85,11 +100,12 @@ fun GithubAppTopBar(
 @Composable
 private fun GithubAppImageButton(
     modifier: Modifier = Modifier,
+    image: Int = R.drawable.ic_back_arrow_black_7_12_pixel,
     onClick: () -> Unit = {}
 ) {
     val shape = RoundedCornerShape(size = 8.dp)
     Icon(
-        painter = painterResource(R.drawable.ic_back_arrow_black_7_12_pixel),
+        painter = painterResource(id = image),
         contentDescription = "Back Icon",
         modifier = modifier
             .size(size = 30.dp)
@@ -117,20 +133,68 @@ fun GithubAppButton(
     modifier: Modifier = Modifier,
     buttonText: String = "Check Repositories",
     onClick: () -> Unit = {},
-    paddingValues: PaddingValues = PaddingValues(vertical = 12.dp, horizontal = 36.dp)
+    paddingValues: PaddingValues = PaddingValues(vertical = 12.dp, horizontal = 36.dp),
+    content: (@Composable () -> Unit)? = null
 ) {
     Button(
         modifier = modifier,
         onClick = onClick,
         content = {
-            Text(
-                text = buttonText,
-                color = Color.White
-            )
+            if (content != null) {
+                content()
+            } else {
+                Text(
+                    text = buttonText,
+                    color = Color.White
+                )
+            }
         },
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.Black
         ),
         contentPadding = paddingValues
     )
+}
+
+@Composable
+fun ImageWithTextComponent(
+    modifier: Modifier = Modifier,
+    spacing: Dp = 5.dp,
+    text: String = "",
+    textAnnotatedString: AnnotatedString? = null,
+    icon: ImageVector? = Icons.Default.Place,
+    image: Int? = null
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacing),
+        modifier = modifier
+    ) {
+        if (image != null) {
+            Icon(
+                painter = painterResource(image),
+                contentDescription = "Location Icon",
+                tint = Color.White
+            )
+        } else if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = "Location Icon",
+                tint = Color.White
+            )
+        }
+        if (!textAnnotatedString.isNullOrBlank()) {
+            Text(
+                text = textAnnotatedString,
+                fontSize = 14.sp,
+                color = Color.White,
+            )
+        } else {
+            Text(
+                text = text,
+                fontSize = 14.sp,
+                color = Color.White,
+            )
+        }
+    }
 }
