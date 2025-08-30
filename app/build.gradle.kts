@@ -78,14 +78,12 @@ dependencies {
     implementation(platform(libs.okhttp.bom))
     implementation(libs.bundles.okhttp)
 
-    // -- Navigation3 Compose
-    implementation(libs.bundles.navigation3.compose)
+    // -- Navigation Compose
+    implementation(libs.navigation.compose)
+    implementation(libs.hilt.navigation.compose)
 
     // -- Kotlinx Serialization
     implementation(libs.bundles.kotlinx.serialization)
-
-    // -- Navigation ViewModel
-    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
     // -- Coil Compose
     implementation(libs.bundles.coil.compose)
