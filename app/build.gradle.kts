@@ -13,7 +13,7 @@ android {
 
     defaultConfig {
         applicationId = "com.githubusers"
-        minSdk = 21
+        minSdk = 23
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -28,6 +28,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            buildConfigField(type = "String", name = "API_BASE_URL", value = "\"https://api.github.com\"")
+        }
+        debug {
+            buildConfigField(type = "String", name = "API_BASE_URL", value = "\"https://api.github.com\"")
         }
     }
     compileOptions {
@@ -39,6 +43,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
