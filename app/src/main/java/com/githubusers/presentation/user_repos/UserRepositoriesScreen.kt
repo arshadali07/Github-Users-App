@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +38,7 @@ import com.githubusers.presentation.common.getCoilImageLoader
 
 @Composable
 fun UserRepositoriesScreen(
+    paddingValues: PaddingValues,
     onBackClick: () -> Unit
 ) {
     val viewModel: UserRepositoriesViewModel = hiltViewModel()
@@ -48,6 +50,7 @@ fun UserRepositoriesScreen(
         is NetworkResult.Loading -> LoadingScreen()
         is NetworkResult.Success -> {
             UserRepositoriesScreenContent(
+                modifier = Modifier.padding(paddingValues),
                 userRepos = data.data,
                 onBackClick = onBackClick
             )

@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,7 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +42,7 @@ import com.google.gson.reflect.TypeToken
 
 @Composable
 fun UsersScreen(
+    paddingValues: PaddingValues,
     onContainerClick: (GithubUserDto) -> Unit
 ) {
     val viewModel: UsersViewModel = hiltViewModel()
@@ -52,6 +53,7 @@ fun UsersScreen(
         is NetworkResult.Loading -> LoadingScreen()
         is NetworkResult.Success -> {
             UsersScreenContent(
+                modifier = Modifier.padding(paddingValues),
                 githubUsers = data.data,
                 onContainerClick = onContainerClick
             )
@@ -66,12 +68,13 @@ private fun UsersScreenContent(
     onContainerClick: (GithubUserDto) -> Unit
 ) {
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = modifier.fillMaxSize()
     ) {
         stickyHeader {
             GithubAppTopBar(
-                modifier = Modifier.background(color = Color.White)
+                modifier = Modifier.background(color = Color.White),
+                startIcon = null
             )
         }
         items(githubUsers) { user ->

@@ -2,20 +2,22 @@ package com.githubusers.data.model.response
 
 
 import com.google.gson.annotations.SerializedName
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 data class GithubUserDetailDto(
     @SerializedName("avatar_url")
     val avatarUrl: String?,
     @SerializedName("bio")
-    val bio: Any?,
+    val bio: String?,
     @SerializedName("blog")
     val blog: String?,
     @SerializedName("company")
     val company: String?,
-    @SerializedName("created_at")
+    @SerializedName("created_at") //2007-10-20T05:24:19Z
     val createdAt: String?,
     @SerializedName("email")
-    val email: Any?,
+    val email: String?,
     @SerializedName("events_url")
     val eventsUrl: String?,
     @SerializedName("followers")
@@ -71,3 +73,11 @@ data class GithubUserDetailDto(
     @SerializedName("user_view_type")
     val userViewType: String?
 )
+
+fun Int.toFollowersFormat(): String {
+    return when {
+        this >= 1_000_000 -> String.format("%.1fM", this / 1_000_000.0) // For millions
+        this >= 1_000 -> String.format("%.1fk", this / 1_000.0) // For thousands
+        else -> this.toString() // If it's less than 1000, show the number as is
+    }
+}
