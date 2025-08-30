@@ -5,9 +5,40 @@ coreKtx = "1.17.0"
 junit = "4.13.2"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
-lifecycleRuntimeKtx = "2.9.2"
+lifecycleRuntimeKtx = "2.9.3"
 activityCompose = "1.10.1"
-composeBom = "2024.09.00"
+composeBom = "2025.08.01"
+
+#region Navigation 3 version
+navigation3Version = "1.0.0-alpha08"
+#endregion Navigation 3 version
+#region Lifecycle ViewModel
+lifecycleViewModel = "1.0.0-SNAPSHOT"
+#endregion Lifecycle ViewModel
+#region KotlinSerialization Version
+kotlinSerialization = "2.2.10"
+kotlinxSerializationCore = "1.9.0"
+#endregion KotlinSerialization Version
+#region Coil Image Loader Version
+coilComposeVersion = "3.3.0"
+#endregion Coil Image Loader Version
+#region Paging Version
+pagingRuntimeVersion = "3.3.6"
+pagingComposeVersion = "3.4.0-alpha03"
+#endregion Paging Version
+#region Google Versions
+gsonVersion = "2.13.1"
+#endregion Google Versions
+#region Hilt Version
+hiltVersion = "2.56.2"
+#endregion Hilt Version
+#region KSP Version
+kspVersion = "2.0.21-1.0.27"
+#endregion KSP Version
+#region Square Versions
+retrofitVersion = "3.0.0"
+okhttpBomVersion = "5.1.0"
+#endregion Square Versions
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -25,8 +56,77 @@ androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-toolin
 androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 
+#region Lifecycle
+androidx-lifecycle-viewmodel-navigation3 = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-navigation3", version.ref = "lifecycleViewModel" }
+#endregion Lifecycle
+
+#region Navigation
+navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "navigation3Version" }
+navigation3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "navigation3Version" }
+#endregion Navigation
+
+#region Google
+google-gson = { group = "com.google.code.gson", name = "gson", version.ref = "gsonVersion" }
+#endregion Google
+
+#region Square
+retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofitVersion" }
+retrofit-gson-converter = { group = "com.squareup.retrofit2", name = "converter-gson", version.ref = "retrofitVersion" }
+okhttp-bom = { group = "com.squareup.okhttp3", name = "okhttp-bom", version.ref = "okhttpBomVersion" }
+okhttp-okhttp = { group = "com.squareup.okhttp3", name = "okhttp" }
+okhttp-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor" }
+#endregion Square
+
+#region Kotlinx Serialization
+kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinxSerializationCore" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationCore" }
+#endregion Kotlinx Serialization
+
+#region Coil
+coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coilComposeVersion" }
+coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coilComposeVersion" }
+#endregion Coil
+
+#region Paging
+paging-runtime = { group = "androidx.paging", name = "paging-runtime", version.ref = "pagingRuntimeVersion" }
+paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "pagingComposeVersion" }
+#endregion Paging
+
+#region Hilt Dependency Injection
+hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hiltVersion" }
+hilt-android-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hiltVersion" }
+#endregion Hilt Dependency Injection
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+hilt-android-plugin = { id = "com.google.dagger.hilt.android", version.ref = "hiltVersion" }
+google-devtools-ksp = { id = "com.google.devtools.ksp", version.ref = "kspVersion" }
+jetbrains-kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlinSerialization" }
 
+[bundles]
+retrofit = [
+    "retrofit",
+    "retrofit-gson-converter"
+]
+okhttp = [
+    "okhttp-okhttp",
+    "okhttp-logging-interceptor"
+]
+navigation3-compose = [
+    "navigation3-runtime",
+    "navigation3-ui"
+]
+kotlinx-serialization = [
+    "kotlinx-serialization-core",
+    "kotlinx-serialization-json"
+]
+coil-compose = [
+    "coil-compose",
+    "coil-network-okhttp"
+]
+paging = [
+    "paging-runtime",
+    "paging-compose"
+]

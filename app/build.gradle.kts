@@ -2,6 +2,9 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.google.devtools.ksp)
+    alias(libs.plugins.hilt.android.plugin)
+    alias(libs.plugins.jetbrains.kotlin.serialization)
 }
 
 android {
@@ -56,4 +59,32 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+
+    // -- Google Gson
+    implementation(libs.google.gson)
+    // -- Google Hilt
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.android.compiler)
+
+    // -- Retrofit
+    implementation(libs.bundles.retrofit)
+
+    // -- OkHttp
+    implementation(platform(libs.okhttp.bom))
+    implementation(libs.bundles.okhttp)
+
+    // -- Navigation3 Compose
+    implementation(libs.bundles.navigation3.compose)
+
+    // -- Kotlinx Serialization
+    implementation(libs.bundles.kotlinx.serialization)
+
+    // -- Navigation ViewModel
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+
+    // -- Coil Compose
+    implementation(libs.bundles.coil.compose)
+
+    // -- Paging
+    implementation(libs.bundles.paging)
 }
