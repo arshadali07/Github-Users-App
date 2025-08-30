@@ -3,8 +3,8 @@ package com.githubusers.presentation.users
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,48 +30,40 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.ColorImage
-import coil3.ImageLoader
 import coil3.compose.AsyncImage
-import coil3.request.crossfade
-import com.githubusers.R
 import com.githubusers.core.NetworkResult
 import com.githubusers.data.model.response.GithubUserDto
 import com.githubusers.presentation.common.GithubAppTopBar
+import com.githubusers.presentation.common.LoadingScreen
+import com.githubusers.presentation.common.getCoilImageLoader
 import com.githubusers.ui.theme.GithubUsersTheme
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
 @Composable
-fun UsersScreen() {
+fun UsersScreen(
+    onContainerClick: (GithubUserDto) -> Unit
+) {
     val viewModel: UsersViewModel = hiltViewModel()
     val result by viewModel.usersFlow.collectAsStateWithLifecycle()
     when (result) {
         is NetworkResult.Empty -> {}
         is NetworkResult.Error -> {}
         is NetworkResult.Loading -> LoadingScreen()
-        is NetworkResult.Success -> UsersScreenContent(githubUsers = (result as NetworkResult.Success<List<GithubUserDto>>).data)
-    }
-}
-
-@Composable
-fun LoadingScreen(
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier.fillMaxSize()
-    ) {
-        CircularProgressIndicator(
-            color = Color.Black
-        )
+        is NetworkResult.Success -> {
+            UsersScreenContent(
+                githubUsers = (result as NetworkResult.Success<List<GithubUserDto>>).data,
+                onContainerClick = onContainerClick
+            )
+        }
     }
 }
 
 @Composable
 private fun UsersScreenContent(
     modifier: Modifier = Modifier,
-    githubUsers: List<GithubUserDto>
+    githubUsers: List<GithubUserDto>,
+    onContainerClick: (GithubUserDto) -> Unit
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -86,7 +77,8 @@ private fun UsersScreenContent(
         items(githubUsers) { user ->
             GithubUserItem(
                 modifier = Modifier.padding(horizontal = 16.dp),
-                user = user
+                user = user,
+                onContainerClick = onContainerClick
             )
         }
     }
@@ -96,14 +88,10 @@ private fun UsersScreenContent(
 private fun GithubUserItem(
     modifier: Modifier = Modifier,
     user: GithubUserDto,
+    onContainerClick: (GithubUserDto) -> Unit
 ) {
     val context = LocalContext.current
-
-    val imageLoader = ImageLoader.Builder(context)
-        .crossfade(true)
-        .placeholder(ColorImage(color = R.color.white))
-        .build()
-
+    val rowShape = RoundedCornerShape(20.dp)
     val userName = user.login?.replaceFirstChar { it.uppercase() } ?: ""
 
     Row(
@@ -114,15 +102,17 @@ private fun GithubUserItem(
             .border(
                 width = 1.dp,
                 color = Color.Black,
-                shape = RoundedCornerShape(20.dp)
+                shape = rowShape
             )
+            .clip(shape = rowShape)
+            .clickable { onContainerClick(user) }
             .padding(16.dp)
     ) {
         AsyncImage(
             model = user.avatarUrl,
             contentDescription = "Committer Avatar",
             contentScale = ContentScale.FillBounds,
-            imageLoader = imageLoader,
+            imageLoader = getCoilImageLoader(context),
             modifier = Modifier
                 .fillMaxWidth(0.2f)
                 .aspectRatio(1f)
@@ -153,7 +143,8 @@ private fun GithubUserItem(
 private fun UsersScreenContentPreview() {
     GithubUsersTheme {
         UsersScreenContent(
-            githubUsers = testUsersResponse()
+            githubUsers = testUsersResponse(),
+            onContainerClick = {}
         )
     }
 }
