@@ -45,14 +45,14 @@ fun UsersScreen(
     onContainerClick: (GithubUserDto) -> Unit
 ) {
     val viewModel: UsersViewModel = hiltViewModel()
-    val result by viewModel.usersFlow.collectAsStateWithLifecycle()
-    when (result) {
+    val result = viewModel.usersFlow.collectAsStateWithLifecycle()
+    when (val data = result.value) {
         is NetworkResult.Empty -> {}
         is NetworkResult.Error -> {}
         is NetworkResult.Loading -> LoadingScreen()
         is NetworkResult.Success -> {
             UsersScreenContent(
-                githubUsers = (result as NetworkResult.Success<List<GithubUserDto>>).data,
+                githubUsers = data.data,
                 onContainerClick = onContainerClick
             )
         }

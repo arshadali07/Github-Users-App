@@ -9,6 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.githubusers.presentation.user.UserDetailScreen
+import com.githubusers.presentation.user_repos.UserRepositoriesScreen
 import com.githubusers.presentation.users.UsersScreen
 
 @Composable
@@ -32,6 +33,15 @@ fun GithubUsersComposeApp(
             }
             composable<UserDetailScreenRoute> {
                 UserDetailScreen(
+                    onBackClick = navController::navigateUp,
+                    onCheckRepoClick = { user ->
+                        val route = UserRepositoriesRoute(userName = user.login)
+                        navController.navigate(route = route)
+                    }
+                )
+            }
+            composable<UserRepositoriesRoute> {
+                UserRepositoriesScreen(
                     onBackClick = navController::navigateUp
                 )
             }

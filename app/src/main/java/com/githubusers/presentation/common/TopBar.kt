@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -105,5 +108,29 @@ private fun GithubAppImageButton(
             .padding(start = 8.dp, end = 9.dp)
             .clip(shape = shape)
             .clickable(onClick = onClick)
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GithubAppButton(
+    modifier: Modifier = Modifier,
+    buttonText: String = "Check Repositories",
+    onClick: () -> Unit = {},
+    paddingValues: PaddingValues = PaddingValues(vertical = 12.dp, horizontal = 36.dp)
+) {
+    Button(
+        modifier = modifier,
+        onClick = onClick,
+        content = {
+            Text(
+                text = buttonText,
+                color = Color.White
+            )
+        },
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color.Black
+        ),
+        contentPadding = paddingValues
     )
 }

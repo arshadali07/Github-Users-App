@@ -1,13 +1,14 @@
 package com.githubusers.presentation.user
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -16,12 +17,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.githubusers.core.NetworkResult
 import com.githubusers.data.model.response.GithubUserDetailDto
+import com.githubusers.presentation.common.GithubAppButton
 import com.githubusers.presentation.common.GithubAppTopBar
 import com.githubusers.presentation.common.LoadingScreen
 import com.githubusers.presentation.common.getCoilImageLoader
@@ -30,19 +33,21 @@ import com.google.gson.Gson
 
 @Composable
 fun UserDetailScreen(
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onCheckRepoClick: (GithubUserDetailDto) -> Unit
 ) {
     val viewModel: UserDetailsViewModel = hiltViewModel()
-    val result by viewModel.userDetailsFlow.collectAsStateWithLifecycle()
+    val result = viewModel.userDetailsFlow.collectAsStateWithLifecycle()
 
-    when(result) {
+    when(val data = result.value) {
         is NetworkResult.Empty -> {}
         is NetworkResult.Error -> {}
         is NetworkResult.Loading -> LoadingScreen()
         is NetworkResult.Success -> {
             UserDetailScreenContent(
-                user = (result as NetworkResult.Success<GithubUserDetailDto>).data,
-                onBackClick = onBackClick
+                user = data.data,
+                onBackClick = onBackClick,
+                onCheckRepoClick = onCheckRepoClick
             )
         }
     }
@@ -52,7 +57,8 @@ fun UserDetailScreen(
 private fun UserDetailScreenContent(
     modifier: Modifier = Modifier,
     user: GithubUserDetailDto,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onCheckRepoClick: (GithubUserDetailDto) -> Unit
 ) {
     val context = LocalContext.current
     Column(
@@ -83,6 +89,13 @@ private fun UserDetailScreenContent(
             fontSize = 14.sp,
             color = Color.Black.copy(alpha = 0.7f)
         )
+        Spacer(modifier = Modifier.weight(1f))
+        GithubAppButton(
+            onClick = { onCheckRepoClick(user) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp)
+        )
     }
 }
 
@@ -92,7 +105,8 @@ private fun UserDetailScreenContentPreview() {
     GithubUsersTheme {
         UserDetailScreenContent(
             user = testUserResponse(),
-            onBackClick = {}
+            onBackClick = {},
+            onCheckRepoClick = {}
         )
     }
 }
