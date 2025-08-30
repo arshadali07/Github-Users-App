@@ -99,7 +99,7 @@ private fun UserDetailScreenContent(
     }
 }
 
-@Preview
+@Preview(showSystemUi = true)
 @Composable
 private fun UserDetailScreenContentPreview() {
     GithubUsersTheme {
