@@ -1,5 +1,8 @@
 package com.githubusers.presentation.app
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
@@ -12,12 +15,15 @@ fun GithubUsersComposeApp(
     modifier: Modifier = Modifier
 ) {
     val navController = rememberNavController()
-    NavHost(
-        navController = navController,
-        startDestination = UsersScreen
-    ) {
-        composable<UsersScreen> {
-            UsersScreen()
+    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+        NavHost(
+            modifier = modifier.padding(paddingValues = innerPadding),
+            navController = navController,
+            startDestination = UsersScreen
+        ) {
+            composable<UsersScreen> {
+                UsersScreen()
+            }
         }
     }
 }
