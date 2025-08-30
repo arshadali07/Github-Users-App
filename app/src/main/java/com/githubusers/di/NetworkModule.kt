@@ -1,6 +1,7 @@
 package com.githubusers.di
 
 import com.githubusers.BuildConfig
+import com.githubusers.core.HeaderInterceptor
 import com.githubusers.data.data_source.remote.GithubApiService
 import com.google.gson.GsonBuilder
 import dagger.Module
@@ -23,7 +24,8 @@ class NetworkModule {
         val loggingInterceptor = HttpLoggingInterceptor()
         loggingInterceptor.level = HttpLoggingInterceptor.Level.BODY
         val client = OkHttpClient.Builder()
-        client.addInterceptor(loggingInterceptor)
+        client.addInterceptor(interceptor = loggingInterceptor)
+        client.addInterceptor(interceptor = HeaderInterceptor())
         return client.build()
     }
 
