@@ -21,9 +21,8 @@ class GithubUsersPagingSource(
         val page = params.key ?: PAGE_NUMBER
         return try {
             val response = service.getGithubUsers(
-                page = page.toString(),
-                perPage = PAGE_SIZE.toString(),
-                since = since?.toString()
+                since = since?.toString() ?: page.toString(),
+                perPage = PAGE_SIZE.toString()
             )
             val data = response.body()
 

@@ -12,9 +12,8 @@ interface GithubApiService {
 
     @GET(GithubApiRoutes.GET_USERS)
     suspend fun getGithubUsers(
-        @Query("page") page: String?,
+        @Query("since") since: String?,
         @Query("per_page") perPage: String?,
-        @Query("since") since: String?
     ): Response<List<GithubUserDto>>
 
     @GET(GithubApiRoutes.GET_USER_DETAILS)
