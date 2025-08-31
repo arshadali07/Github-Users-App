@@ -19,12 +19,12 @@ fun GithubUsersComposeApp(
     val navController = rememberNavController()
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         NavHost(
+            modifier = Modifier.padding(paddingValues = innerPadding),
             navController = navController,
             startDestination = UsersScreenRoute
         ) {
             composable<UsersScreenRoute> {
                 UsersScreen(
-                    paddingValues = innerPadding,
                     onContainerClick = { user ->
                         val route = UserDetailScreenRoute(userName = user.login)
                         navController.navigate(route = route)
@@ -33,7 +33,6 @@ fun GithubUsersComposeApp(
             }
             composable<UserDetailScreenRoute> {
                 UserDetailScreen(
-                    paddingValues = innerPadding,
                     onBackClick = navController::navigateUp,
                     onCheckRepoClick = { user ->
                         val route = UserRepositoriesRoute(userName = user.login)
@@ -43,7 +42,6 @@ fun GithubUsersComposeApp(
             }
             composable<UserRepositoriesRoute> {
                 UserRepositoriesScreen(
-                    paddingValues = innerPadding,
                     onBackClick = navController::navigateUp
                 )
             }
