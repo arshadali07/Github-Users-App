@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -98,6 +99,7 @@ private fun UserDetailScreenContent(
                         Image(
                             painter = painterResource(id = R.drawable.ic_repository),
                             contentDescription = "Location Icon",
+                            colorFilter = ColorFilter.tint(color = Color.White),
                             modifier = Modifier.size(width = 32.dp, height = 20.dp)
                         )
                         Text(

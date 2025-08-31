@@ -1,6 +1,8 @@
 package com.githubusers.data.model.response
 
 import com.google.gson.annotations.SerializedName
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 data class GithubUserRepositoryDto(
     @SerializedName("allow_forking")
@@ -216,3 +218,16 @@ data class RepoOwnerDto(
     @SerializedName("user_view_type")
     val userViewType: String?
 )
+
+fun String.toReadableDateFormat(): String {
+    val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault())
+    val outputFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
+
+    return runCatching {
+        val date = inputFormat.parse(this)
+        if (date != null) outputFormat.format(date)
+        else this
+    }.getOrElse {
+        this
+    }
+}
