@@ -51,7 +51,6 @@ import com.google.gson.Gson
 
 @Composable
 fun UserDetailScreen(
-    paddingValues: PaddingValues,
     onBackClick: () -> Unit,
     onCheckRepoClick: (GithubUserDetailDto) -> Unit
 ) {
@@ -64,7 +63,6 @@ fun UserDetailScreen(
         is NetworkResult.Loading -> LoadingScreen()
         is NetworkResult.Success -> {
             UserDetailScreenContent(
-                modifier = Modifier.padding(paddingValues),
                 user = data.data,
                 onBackClick = onBackClick,
                 onCheckRepoClick = onCheckRepoClick

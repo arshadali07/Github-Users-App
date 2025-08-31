@@ -38,7 +38,6 @@ import com.githubusers.presentation.common.getCoilImageLoader
 
 @Composable
 fun UserRepositoriesScreen(
-    paddingValues: PaddingValues,
     onBackClick: () -> Unit
 ) {
     val viewModel: UserRepositoriesViewModel = hiltViewModel()
@@ -50,7 +49,6 @@ fun UserRepositoriesScreen(
         is NetworkResult.Loading -> LoadingScreen()
         is NetworkResult.Success -> {
             UserRepositoriesScreenContent(
-                modifier = Modifier.padding(paddingValues),
                 userRepos = data.data,
                 onBackClick = onBackClick
             )
