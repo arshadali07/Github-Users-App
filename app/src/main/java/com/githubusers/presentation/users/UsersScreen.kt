@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,7 +51,8 @@ import kotlinx.coroutines.flow.flow
 
 @Composable
 fun UsersScreen(
-    onContainerClick: (GithubUserDto) -> Unit
+    onContainerClick: (GithubUserDto) -> Unit,
+    onSearchClick: () -> Unit
 ) {
     val viewModel: UsersViewModel = hiltViewModel()
     val pagedFlow = viewModel.usersFlow.collectAsLazyPagingItems()
@@ -66,7 +69,8 @@ fun UsersScreen(
                 onRetryClick = { pagedFlow.retry() },
                 onEvent = viewModel::onEvent,
                 onApplyFilterClick = { pagedFlow.refresh() },
-                onRemoveFilterClick = { viewModel.removeFilter { pagedFlow.refresh() } }
+                onRemoveFilterClick = { viewModel.removeFilter { pagedFlow.refresh() } },
+                onSearchClick = onSearchClick
             )
         }
     }
@@ -81,7 +85,8 @@ private fun UsersScreenContent(
     onRetryClick: () -> Unit,
     onEvent: (UserScreenEvent) -> Unit,
     onApplyFilterClick: () -> Unit = {},
-    onRemoveFilterClick: () -> Unit = {}
+    onRemoveFilterClick: () -> Unit = {},
+    onSearchClick: () -> Unit = {}
 ) {
     LazyColumn(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -92,12 +97,14 @@ private fun UsersScreenContent(
             GithubAppTopBar(
                 modifier = Modifier.background(color = Color.White),
                 startIcon = null,
+                searchVector = Icons.Default.Search,
                 inputValue = uiState.searchInputValue,
                 selectedFilterType = uiState.selectedFilter,
                 onValueChange = { onEvent(UserScreenEvent.OnSearchInputChangeEvent(searchInput = it)) },
                 onFilterChange = { onEvent(UserScreenEvent.OnFilterChangeEvent(filterType = it)) },
                 onApplyFilterClick = onApplyFilterClick,
-                onRemoveFilterClick = onRemoveFilterClick
+                onRemoveFilterClick = onRemoveFilterClick,
+                onSearchClick = onSearchClick
             )
         }
         items(githubPagedUsers.itemCount) { index ->

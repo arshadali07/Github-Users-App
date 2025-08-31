@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.githubusers.presentation.search_user.SearchUserScreen
 import com.githubusers.presentation.user.UserDetailScreen
 import com.githubusers.presentation.user_repos.UserRepositoriesScreen
 import com.githubusers.presentation.users.UsersScreen
@@ -28,7 +29,8 @@ fun GithubUsersComposeApp(
                     onContainerClick = { user ->
                         val route = UserDetailScreenRoute(userName = user.login)
                         navController.navigate(route = route)
-                    }
+                    },
+                    onSearchClick = { navController.navigate(route = SearchUserScreenRoute) }
                 )
             }
             composable<UserDetailScreenRoute> {
@@ -43,6 +45,15 @@ fun GithubUsersComposeApp(
             composable<UserRepositoriesRoute> {
                 UserRepositoriesScreen(
                     onBackClick = navController::navigateUp
+                )
+            }
+            composable<SearchUserScreenRoute> {
+                SearchUserScreen(
+                    onBackClick = navController::navigateUp,
+                    onContainerClick = { user ->
+                        val route = UserDetailScreenRoute(userName = user.login)
+                        navController.navigate(route = route)
+                    }
                 )
             }
         }

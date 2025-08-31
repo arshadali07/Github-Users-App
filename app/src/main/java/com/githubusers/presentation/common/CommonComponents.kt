@@ -17,9 +17,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +39,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -58,7 +59,8 @@ fun GithubAppTopBar(
     headline: String? = "Users",
     textColor: Color = Color.Black,
     startIcon: Int? = R.drawable.ic_back_arrow_black_7_12_pixel,
-    imageVector: ImageVector? = Icons.Default.Search,
+    imageVector: ImageVector? = ImageVector.vectorResource(R.drawable.ic_filter),
+    searchVector: ImageVector? = null,
     inputValue: String = "",
     onStartNavClick: () -> Unit = {},
     onValueChange: (String) -> Unit = {},
@@ -66,7 +68,8 @@ fun GithubAppTopBar(
     filterTypes: List<FilterType> = FilterType.entries.toList(),
     onFilterChange: (FilterType) -> Unit = {},
     onApplyFilterClick: () -> Unit = {},
-    onRemoveFilterClick: () -> Unit = {}
+    onRemoveFilterClick: () -> Unit = {},
+    onSearchClick: () -> Unit = {}
 ) {
     var showSearchContent by remember { mutableStateOf(false) }
     Column(
@@ -105,6 +108,18 @@ fun GithubAppTopBar(
                     content = {
                         Icon(
                             imageVector = imageVector,
+                            contentDescription = "Filter"
+                        )
+                    }
+                )
+            }
+            searchVector?.let {
+                IconButton(
+                    modifier = Modifier.size(40.dp),
+                    onClick = onSearchClick,
+                    content = {
+                        Icon(
+                            imageVector = searchVector,
                             contentDescription = "Search"
                         )
                     }
@@ -221,21 +236,31 @@ fun GithubAppButton(
     textColor: Color = Color.White,
     buttonColor: Color = Color.Black,
     borderStroke: BorderStroke? = null,
+    isLoading: Boolean = false,
+    isEnabled: Boolean = true,
     content: (@Composable () -> Unit)? = null
 ) {
     Button(
         modifier = modifier,
         onClick = onClick,
         content = {
-            if (content != null) {
-                content()
-            } else {
-                Text(
-                    text = buttonText,
-                    color = textColor
+            if (isLoading) {
+                CircularProgressIndicator(
+                    color = Color.White,
+                    modifier = Modifier.size(30.dp)
                 )
+            } else {
+                if (content != null) {
+                    content()
+                } else {
+                    Text(
+                        text = buttonText,
+                        color = textColor
+                    )
+                }
             }
         },
+        enabled = isEnabled,
         colors = ButtonDefaults.buttonColors(
             containerColor = buttonColor
         ),

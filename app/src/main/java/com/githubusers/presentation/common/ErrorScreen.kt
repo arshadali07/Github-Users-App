@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -37,7 +38,8 @@ fun ErrorScreen(
         ) {
             Image(
                 painter = painterResource(id = R.drawable.ic_error),
-                contentDescription = "Error Icon"
+                contentDescription = "Error Icon",
+                modifier = Modifier.fillMaxWidth(0.5f).aspectRatio(1f)
             )
             if (!errorMessage.isNullOrBlank()) {
                 Text(
