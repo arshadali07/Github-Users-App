@@ -5,19 +5,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,32 +31,42 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import coil3.compose.AsyncImage
-import com.githubusers.core.NetworkResult
 import com.githubusers.data.model.response.GithubUserDto
+import com.githubusers.presentation.common.ErrorScreen
+import com.githubusers.presentation.common.GithubAppButton
 import com.githubusers.presentation.common.GithubAppTopBar
 import com.githubusers.presentation.common.LoadingScreen
 import com.githubusers.presentation.common.getCoilImageLoader
 import com.githubusers.ui.theme.GithubUsersTheme
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.flow.flow
 
 @Composable
 fun UsersScreen(
-    paddingValues: PaddingValues,
     onContainerClick: (GithubUserDto) -> Unit
 ) {
     val viewModel: UsersViewModel = hiltViewModel()
-    val result = viewModel.usersFlow.collectAsStateWithLifecycle()
-    when (val data = result.value) {
-        is NetworkResult.Empty -> {}
-        is NetworkResult.Error -> {}
-        is NetworkResult.Loading -> LoadingScreen()
-        is NetworkResult.Success -> {
+    val pagedFlow = viewModel.usersFlow.collectAsLazyPagingItems()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    when (val state = pagedFlow.loadState.refresh) {
+        is LoadState.Error -> ErrorScreen(errorMessage = state.error.message)
+        is LoadState.Loading -> LoadingScreen()
+        is LoadState.NotLoading -> {
             UsersScreenContent(
-                modifier = Modifier.padding(paddingValues),
-                githubUsers = data.data,
-                onContainerClick = onContainerClick
+                uiState = uiState,
+                githubPagedUsers = pagedFlow,
+                onContainerClick = onContainerClick,
+                onRetryClick = { pagedFlow.retry() },
+                onEvent = viewModel::onEvent,
+                onApplyFilterClick = { pagedFlow.refresh() },
+                onRemoveFilterClick = { viewModel.removeFilter { pagedFlow.refresh() } }
             )
         }
     }
@@ -64,25 +75,56 @@ fun UsersScreen(
 @Composable
 private fun UsersScreenContent(
     modifier: Modifier = Modifier,
-    githubUsers: List<GithubUserDto>,
-    onContainerClick: (GithubUserDto) -> Unit
+    uiState: UserScreenUiState,
+    githubPagedUsers: LazyPagingItems<GithubUserDto>,
+    onContainerClick: (GithubUserDto) -> Unit,
+    onRetryClick: () -> Unit,
+    onEvent: (UserScreenEvent) -> Unit,
+    onApplyFilterClick: () -> Unit = {},
+    onRemoveFilterClick: () -> Unit = {}
 ) {
     LazyColumn(
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier.fillMaxSize()
     ) {
         stickyHeader {
             GithubAppTopBar(
                 modifier = Modifier.background(color = Color.White),
-                startIcon = null
+                startIcon = null,
+                inputValue = uiState.searchInputValue,
+                selectedFilterType = uiState.selectedFilter,
+                onValueChange = { onEvent(UserScreenEvent.OnSearchInputChangeEvent(searchInput = it)) },
+                onFilterChange = { onEvent(UserScreenEvent.OnFilterChangeEvent(filterType = it)) },
+                onApplyFilterClick = onApplyFilterClick,
+                onRemoveFilterClick = onRemoveFilterClick
             )
         }
-        items(githubUsers) { user ->
-            GithubUserItem(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                user = user,
-                onContainerClick = onContainerClick
-            )
+        items(githubPagedUsers.itemCount) { index ->
+            githubPagedUsers[index]?.let { user ->
+                GithubUserItem(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    user = user,
+                    onContainerClick = onContainerClick
+                )
+            }
+        }
+        item {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)
+            ) {
+                when (val state = githubPagedUsers.loadState.append) {
+                    is LoadState.Error -> {
+                        PaginationErrorComponent(
+                            errorMessage = state.error.message,
+                            onRetryClick = onRetryClick
+                        )
+                    }
+                    is LoadState.Loading -> CircularProgressIndicator(color = Color.Black)
+                    is LoadState.NotLoading -> {}
+                }
+            }
         }
     }
 }
@@ -141,13 +183,42 @@ private fun GithubUserItem(
     }
 }
 
+@Composable
+private fun PaginationErrorComponent(
+    modifier: Modifier = Modifier,
+    errorMessage: String?,
+    onRetryClick: () -> Unit
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        if (!errorMessage.isNullOrBlank()) {
+            Text(
+                text = errorMessage,
+                fontSize = 16.sp,
+                color = Color.Black,
+                fontWeight = FontWeight(500)
+            )
+        }
+        GithubAppButton(
+            buttonText = "Retry",
+            onClick = onRetryClick
+        )
+    }
+}
+
 @Preview(showSystemUi = true)
 @Composable
 private fun UsersScreenContentPreview() {
     GithubUsersTheme {
         UsersScreenContent(
-            githubUsers = testUsersResponse(),
-            onContainerClick = {}
+            uiState = UserScreenUiState(),
+            githubPagedUsers = flow<PagingData<GithubUserDto>> {  }.collectAsLazyPagingItems(),
+            onContainerClick = {},
+            onRetryClick = {},
+            onEvent = {},
         )
     }
 }
